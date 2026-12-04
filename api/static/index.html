@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company Explorer</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #182a40; background: #f5f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-size: 1rem; line-height: 1.55; }
+    header { background: white; border-bottom: 1px solid #dfe6ef; }
+    .bar, main { max-width: 1050px; margin: auto; padding: 1.25rem 1.5rem; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { font-weight: 750; letter-spacing: -.035em; font-size: 1.25rem; }
+    .brand span { color: #315ad0; }
+    .demo { color: #5c6b80; font-size: .875rem; }
+    main { padding-top: 3.5rem; padding-bottom: 4rem; }
+    h1 { font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -.045em; line-height: 1.15; margin: 0 0 .85rem; }
+    .intro { color: #5c6b80; max-width: 650px; margin: 0 0 2rem; }
+    .search-panel { background: white; border: 1px solid #dfe6ef; border-radius: 16px; padding: 1.5rem; }
+    form { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; }
+    .field { flex: 1 1 260px; }
+    .field.limit { flex: 0 1 115px; }
+    label { display: block; font-weight: 650; font-size: .875rem; margin-bottom: .5rem; }
+    input, button { font: inherit; }
+    input { width: 100%; height: 48px; border: 1px solid #b9c6d8; border-radius: 8px; padding: .65rem .8rem; background: white; color: inherit; }
+    input:focus-visible, button:focus-visible { outline: 3px solid #93b1ff; outline-offset: 3px; }
+    button { cursor: pointer; border-radius: 8px; min-height: 44px; }
+    .primary { border: 0; background: #315ad0; color: white; font-weight: 650; height: 48px; padding: .65rem 1.5rem; }
+    .primary:hover { background: #2447b0; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .examples { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .75rem; margin-top: .8rem; font-size: .875rem; color: #5c6b80; }
+    .example { background: none; border: 0; color: #315ad0; padding: .25rem 0; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
+    .results-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
+    h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
+    #summary { margin: 0; color: #5c6b80; font-size: .875rem; }
+    #notice { color: #5c6b80; padding: 1.5rem 0; margin: 0; }
+    #notice.error { color: #a52626; }
+    #results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .card { background: white; border: 1px solid #dfe6ef; border-radius: 14px; padding: 1.4rem; display: flex; flex-direction: column; }
+    .card-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .registration { color: #63738a; font-size: .875rem; }
+    .badge { background: #e9f5ef; color: #27634b; font-size: .875rem; padding: .15rem .55rem; border-radius: 6px; }
+    h3 { font-size: 1.15rem; line-height: 1.45; margin: .9rem 0 .5rem; overflow-wrap: anywhere; }
+    .details { margin: 0 0 1.1rem; color: #5c6b80; }
+    .card-bottom { border-top: 1px solid #edf0f5; padding-top: 1rem; margin-top: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; }
+    .match { color: #465c7b; font-size: .875rem; }
+    .explore { background: #f1f5ff; color: #294fbf; border: 1px solid #d8e2ff; padding: .5rem .8rem; font-size: .875rem; font-weight: 650; }
+    .explore:hover { background: #e5edff; }
+    footer { margin-top: 2.5rem; border-top: 1px solid #dfe6ef; padding-top: 1rem; color: #63738a; font-size: .875rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) { main { padding-top: 2rem; } .search-panel { padding: 1rem; } #results { grid-template-columns: 1fr; } .primary { flex: 1 1 auto; } .demo { max-width: 125px; text-align: right; } }
+  </style>
+</head>
+<body>
+  <header><div class="bar"><div class="brand">Company<span>Explorer</span></div><span class="demo">Recommendation demo</span></div></header>
+  <main>
+    <h1>Find similar companies.</h1>
+    <p class="intro">Explore active Malaysian companies with similar business activities. Start with a company registration number.</p>
+    <section class="search-panel" aria-label="Find recommendations">
+      <form id="search-form">
+        <div class="field">
+          <label for="registration">Company registration number</label>
+          <input id="registration" name="registration" placeholder="e.g. SYN-001777" required maxlength="100" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field limit">
+          <label for="limit">Results (1–20)</label>
+          <input id="limit" name="limit" type="number" min="1" max="20" step="1" value="5" required>
+        </div>
+        <button class="primary" id="search-button" type="submit">Find companies</button>
+      </form>
+      <div class="examples"><span>Try an example:</span><button class="example" type="button" data-company="SYN-001777">Manufacturing company</button><button class="example" type="button" data-company="SYN-001869">Industry fallback</button></div>
+    </section>
+    <section id="recommendations" aria-labelledby="results-title" aria-busy="false">
+      <div class="results-heading"><h2 id="results-title">Similar companies</h2><p id="summary"></p></div>
+      <p id="notice" role="status" aria-live="polite">Enter a registration number or choose an example to get started.</p>
+      <div id="results"></div>
+    </section>
+    <footer>Demonstration using synthetic assessment data. Only active companies are recommended. Cosine scores measure description similarity, not confidence.</footer>
+    <noscript><p>Enable JavaScript to load recommendations, or use the API documentation at <a href="/docs">/docs</a>.</p></noscript>
+  </main>
+  <template id="card-template">
+    <article class="card">
+      <div class="card-top"><span class="registration"></span><span class="badge"></span></div>
+      <h3></h3>
+      <p class="details"></p>
+      <div class="card-bottom"><span class="match"></span><button class="explore" type="button">Find similar</button></div>
+    </article>
+  </template>
+  <script type="module">
+    const form = document.querySelector('#search-form');
+    const registration = document.querySelector('#registration');
+    const limit = document.querySelector('#limit');
+    const submit = document.querySelector('#search-button');
+    const section = document.querySelector('#recommendations');
+    const notice = document.querySelector('#notice');
+    const results = document.querySelector('#results');
+    const title = document.querySelector('#results-title');
+    const summary = document.querySelector('#summary');
+    let currentRequest;
+
+    function showNotice(text, error = false) {
+      notice.textContent = text;
+      notice.classList.toggle('error', error);
+      notice.hidden = !text;
+    }
+
+    async function search(company) {
+      const source = company.trim().toUpperCase();
+      registration.value = source;
+      if (!form.reportValidity()) return;
+      if (currentRequest) currentRequest.abort();
+      const controller = new AbortController();
+      currentRequest = controller;
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      results.replaceChildren();
+      summary.textContent = '';
+      title.textContent = `Similar to ${source}`;
+      section.setAttribute('aria-busy', 'true');
+      submit.disabled = true;
+      submit.textContent = 'Finding companies…';
+      showNotice('Looking for similar companies…');
+
+      try {
+        const response = await fetch(`/companies/${encodeURIComponent(source)}/similar?limit=${encodeURIComponent(limit.value)}`, { signal: controller.signal });
+        if (!response.ok) {
+          if (response.status === 404) throw new Error('Company not found. Check the registration number and try again.');
+          if (response.status === 422) throw new Error('Check the registration number and choose between 1 and 20 results.');
+          throw new Error('Recommendations are unavailable right now. Please try again shortly.');
+        }
+        const data = await response.json();
+        if (currentRequest !== controller) return;
+        summary.textContent = `${data.count} ${data.count === 1 ? 'company' : 'companies'} found`;
+        const url = new URL(window.location.href);
+        url.searchParams.set('company', data.registration_number);
+        url.searchParams.set('limit', limit.value);
+        window.history.replaceState(null, '', url);
+
+        if (!data.recommendations.length) {
+          showNotice(data.reason
+            ? 'This company has no business description or industry available, so there is not enough information to recommend similar companies.'
+            : 'No eligible active companies were found for this company. Try another registration number.');
+          return;
+        }
+
+        const industryMatch = data.recommendations[0].method === 'industry';
+        showNotice(industryMatch
+          ? 'No business description is available for this source. These companies match its industry; cosine scores are unavailable.'
+          : 'Ranked by business-description similarity. Higher cosine scores mean closer descriptions.');
+
+        for (const company of data.recommendations) {
+          const card = document.querySelector('#card-template').content.cloneNode(true);
+          card.querySelector('.registration').textContent = company.registration_number;
+          card.querySelector('.badge').textContent = company.status === 'active' ? 'Active' : (company.status || 'Status unavailable');
+          card.querySelector('h3').textContent = company.company_name || 'Company name unavailable';
+          card.querySelector('.details').textContent = `${company.industry || 'Industry unavailable'} · ${company.state || 'State unavailable'}`;
+          card.querySelector('.match').textContent = company.method === 'embedding' && Number.isFinite(company.similarity)
+            ? `Cosine similarity ${company.similarity.toFixed(3)}`
+            : 'Same industry';
+          const explore = card.querySelector('.explore');
+          explore.setAttribute('aria-label', `Find companies similar to ${company.company_name || company.registration_number}`);
+          explore.addEventListener('click', () => search(company.registration_number));
+          results.append(card);
+        }
+      } catch (error) {
+        if (currentRequest !== controller) return;
+        showNotice(error.name === 'AbortError'
+          ? 'The request took too long. Please try again.'
+          : error instanceof TypeError
+            ? 'Cannot reach the service. Check that the API is running and try again.'
+            : error.message, true);
+      } finally {
+        clearTimeout(timeout);
+        if (currentRequest === controller) {
+          section.setAttribute('aria-busy', 'false');
+          submit.disabled = false;
+          submit.textContent = 'Find companies';
+        }
+      }
+    }
+
+    form.addEventListener('submit', event => { event.preventDefault(); search(registration.value); });
+    document.querySelectorAll('[data-company]').forEach(button => {
+      button.addEventListener('click', () => search(button.dataset.company));
+    });
+    const parameters = new URLSearchParams(window.location.search);
+    const requestedLimit = parameters.get('limit');
+    if (requestedLimit && /^\d+$/.test(requestedLimit) && Number(requestedLimit) >= 1 && Number(requestedLimit) <= 20) limit.value = requestedLimit;
+    const requestedCompany = parameters.get('company');
+    if (requestedCompany) search(requestedCompany);
+  </script>
+</body>
+</html>
