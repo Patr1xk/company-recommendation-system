@@ -33,6 +33,3 @@ CREATE TABLE IF NOT EXISTS rejected_messages (
     reason TEXT NOT NULL,
     rejected_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
--- Start with exact vector search for this small dataset. No approximate index
--- is required; index selection and scaling can be discussed in DESIGN.md.
